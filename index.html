@@ -74,6 +74,7 @@ td{padding:9px 11px;border-top:1px solid var(--line);vertical-align:top}td.f{fon
 .fig{margin:14px 0}.fig img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:zoom-in}.fig figcaption{font-size:12.5px;color:var(--mute);margin-top:6px}
 #zm{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.88);overflow:auto;-webkit-overflow-scrolling:touch}#zm img{display:block;min-width:900px;width:900px;max-width:none;margin:56px 12px 24px;background:#fff;border-radius:6px}#zm b{position:fixed;top:10px;right:14px;color:#fff;font-size:15px;background:rgba(0,0,0,.5);padding:8px 14px;border-radius:20px}
 .faqg{margin:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--card,#fff);overflow:hidden}.faqg>summary{list-style:none;cursor:pointer;padding:15px 16px;font-size:17.5px;font-weight:800;color:var(--sea);display:flex;align-items:center;gap:8px;background:var(--sea2)}.faqg>summary::-webkit-details-marker{display:none}.faqg>summary::before{content:'▸';font-size:15px;transition:transform .15s}.faqg[open]>summary::before{transform:rotate(90deg)}.faqg .n{margin-left:auto;font-size:13px;font-weight:600;background:#fff;color:var(--sea);border-radius:20px;padding:2px 10px}.faqb{padding:6px 10px 10px}.faqb .faq{margin:8px 0}
+.badge{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:20px;background:#fdf0d5;color:#7a4a05;margin-bottom:8px}.badge.ok{background:var(--sea2);color:var(--sea)}.msg .links{display:flex;flex-direction:column;gap:6px;margin-top:10px}.msg .links a{font-size:13.5px;color:var(--sea);text-decoration:underline;word-break:break-all}
 </style>
 </head>
 <body>
@@ -157,7 +158,7 @@ function render(){
  }else if(tab==='ask'){
   let h='<h1>매뉴얼에 물어보기</h1><p class="sub">매뉴얼 내용만 근거로 답하고, 근거 쪽수를 함께 보여줍니다.</p>';
   if(!chat.length)h+='<div class="note">예: “학교스포츠클럽 특식비는 언제 쓸 수 있나요?”, “학교운동부 지도자 휴일근무수당 기준은?”</div>';
-  chat.forEach((m,i)=>{h+='<div class="msg '+(m.r==='u'?'me':'ai')+'">'+esc(m.t)+(m.src&&m.src.length?'<div class="chips">'+m.src.map(n=>'<button class="chip" data-p="'+n+'">'+n+'쪽</button>').join('')+'</div>':'')+(m.esc?'<button class="cta" data-e="'+i+'">장학사에게 문의하기</button>':'')+'</div>'});
+  chat.forEach((m,i)=>{h+='<div class="msg '+(m.r==='u'?'me':'ai')+'">'+(m.mode==='web'||m.mode==='ai'?'<div class="badge">'+(m.mode==='web'?'🌐 매뉴얼에 없는 내용 · 웹 검색 기반 답변':'⚠️ 매뉴얼에 없는 내용 · AI 일반 답변')+'</div>':m.mode==='manual'?'<div class="badge ok">📘 매뉴얼 근거 답변</div>':'')+esc(m.t)+(m.links&&m.links.length?'<div class="links">'+m.links.map(x=>'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title)+' ↗</a>').join('')+'</div>':'')+(m.src&&m.src.length?'<div class="chips">'+m.src.map(n=>'<button class="chip" data-p="'+n+'">'+n+'쪽</button>').join('')+'</div>':'')+(m.esc?'<button class="cta" data-e="'+i+'">장학사에게 문의하기</button>':'')+'</div>'});
   h+='<div class="row" style="margin-top:12px"><textarea id="qi" rows="2" placeholder="궁금한 점을 입력하세요" aria-label="질문"></textarea><button class="go" data-a="send" '+(busy?'disabled':'')+'>질문</button></div>';
   A.innerHTML=h;
  }else{
@@ -169,13 +170,13 @@ function render(){
 async function ask(){
  const ta=$('#qi');const text=ta.value.trim();if(!text||busy)return;
  chat.push({r:'u',t:text});const hit=search(text,5);
- if(!hit.length){chat.push({r:'a',t:'매뉴얼에서 관련 내용을 찾지 못했습니다. 다른 표현으로 다시 질문해 보세요.'});render();return}
+ if(!API&&!hit.length){chat.push({r:'a',t:'매뉴얼에서 관련 내용을 찾지 못했습니다. 다른 표현으로 다시 질문해 보세요.'});render();return}
  if(!API){chat.push({r:'a',t:'관련 내용이 있는 매뉴얼 쪽을 찾았습니다. 쪽수를 눌러 원문을 확인하세요.\n(AI 요약 답변은 서버 연결 후 제공됩니다.)',src:hit.map(h=>h[0])});render();return}
  busy=true;const m={r:'a',t:'매뉴얼을 찾아보는 중…',src:[]};chat.push(m);render();
  try{const r=await fetch(API+'/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:text,excerpts:hit.map(([n])=>({p:n,text:P[n].slice(0,2500)}))})});const j=await r.json();
   if(!r.ok){m.t='서버에서 오류가 났습니다. (오류: '+(j.error||r.status)+(j.status?' / '+j.status:'')+(j.detail?' / '+j.detail:'')+')';m.src=[]}
-  else if(!j.answer||j.answer.includes('NOT_FOUND')){m.t='매뉴얼에서 확인되는 근거를 찾지 못했습니다.';m.src=[]}
-  else{m.t=j.answer.replace(/\[p\.(\d+)\]/g,'($1쪽)');m.t+='\n\n※ AI가 매뉴얼을 요약한 답변입니다. 중요한 사안은 근거 쪽의 원문을 꼭 확인하세요.';m.src=[...new Set([...j.answer.matchAll(/\[p\.(\d+)\]/g)].map(x=>+x[1]))]}
+  else if(!j.answer||j.answer.includes('NOT_FOUND')){m.t='매뉴얼과 공개 자료에서 확인되는 근거를 찾지 못했습니다. 담당 부서에 문의해 주세요.';m.src=[]}
+  else{m.mode=j.mode||'manual';m.links=(j.sources||[]).filter(x=>/^https?:\/\//.test(x.url));m.t=j.answer.replace(/\[p\.(\d+)\]/g,'($1쪽)');m.t+=m.mode==='manual'?'\n\n※ AI가 매뉴얼을 요약한 답변입니다. 중요한 사안은 근거 쪽의 원문을 꼭 확인하세요.':'\n\n※ 매뉴얼에 없는 내용입니다. 반드시 담당 부서(교육지원청·도교육청 체육건강과)에 확인하세요.';m.src=[...new Set([...j.answer.matchAll(/\[p\.(\d+)\]/g)].map(x=>+x[1]))]}
  }catch(e){m.t='답변을 가져오지 못했습니다. 연결 상태를 확인해 주세요. ('+(e&&e.message||e)+')'}
  busy=false;render();
 }
