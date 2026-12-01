@@ -75,7 +75,8 @@ td{padding:9px 11px;border-top:1px solid var(--line);vertical-align:top}td.f{fon
 #zm{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.88);overflow:auto;-webkit-overflow-scrolling:touch}#zm img{display:block;min-width:900px;width:900px;max-width:none;margin:56px 12px 24px;background:#fff;border-radius:6px}#zm b{position:fixed;top:10px;right:14px;color:#fff;font-size:15px;background:rgba(0,0,0,.5);padding:8px 14px;border-radius:20px}
 .faqg{margin:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--card,#fff);overflow:hidden}.faqg>summary{list-style:none;cursor:pointer;padding:15px 16px;font-size:17.5px;font-weight:800;color:var(--sea);display:flex;align-items:center;gap:8px;background:var(--sea2)}.faqg>summary::-webkit-details-marker{display:none}.faqg>summary::before{content:'▸';font-size:15px;transition:transform .15s}.faqg[open]>summary::before{transform:rotate(90deg)}.faqg .n{margin-left:auto;font-size:13px;font-weight:600;background:#fff;color:var(--sea);border-radius:20px;padding:2px 10px}.faqb{padding:6px 10px 10px}.faqb .faq{margin:8px 0}
 .badge{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:20px;background:#fdf0d5;color:#7a4a05;margin-bottom:8px}.badge.ok{background:var(--sea2);color:var(--sea)}.msg .links{display:flex;flex-direction:column;gap:6px;margin-top:10px}.msg .links a{font-size:13.5px;color:var(--sea);text-decoration:underline;word-break:break-all}
-</style>
+.askbox{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:14px;margin:6px 0 16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}.asktitle{font-weight:800;font-size:17px;color:var(--sea);margin-bottom:10px}.exs{display:flex;flex-direction:column;gap:8px;margin-top:10px}.ex{text-align:left;font-size:14.5px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sea2);color:var(--ink);cursor:pointer}.askbox .hint{font-size:12.5px;color:var(--mute);margin:10px 0 0;line-height:1.5}.chat{margin:0 0 6px}.clr{display:block;margin:4px 0 18px auto;background:none;border:0;color:var(--mute);font-size:13.5px;text-decoration:underline;cursor:pointer}
+.msg .badge{display:block;width:fit-content}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -149,27 +150,25 @@ function render(){
   if(view){const it=view;let h='<div class="bar"><button class="back" data-a="back">‹ 목록으로</button><b>'+(/^\d/.test(it.id)?it.id+' ':'')+esc(it.t)+'</b><span class="pg">'+(it.a===it.b?it.a:it.a+'–'+it.b)+'쪽</span></div><div class="sheet">';
    for(let n=it.a;n<=it.b;n++){if(!P[n])continue;{curN=n;const ph=pageHtml(n);if(!ph)continue;h+='<div class="pn" id="p'+n+'"></div>'+ph}}
    h+='</div>';A.innerHTML=h;return}
-  let h='<h1>학교체육 길잡이</h1><p class="sub">2026학년도 학교 체육 운영 방향 · 제주특별자치도교육청</p><input id="s" type="search" placeholder="검색 (예: 특식비, 생존수영)" value="'+esc(q)+'" aria-label="매뉴얼 검색"><div id="res">';const h0=h;h='';
-  if(q.trim()){const r=search(q,10);h+='<div class="grp">검색 결과 '+r.length+'건</div>';for(const[n]of r){const s=secOf(n);h+='<button class="item" data-p="'+n+'"><span><b>'+esc(s?s.t:'')+'</b><br><span class="sub">'+esc(snip(P[n],q))+'…</span></span><small>'+n+'쪽</small></button>'}if(!r.length)h+='<p class="sub">일치하는 내용이 없습니다. 질문 탭에서 AI에게 물어보거나 장학사에게 문의해 보세요.</p>'}
-  else{h+=faqHtml();for(const g of D.groups){h+=grpHtml(g)}}
+  let h='<h1>학교체육 길잡이</h1><p class="sub">2026학년도 학교 체육 운영 방향 · 제주특별자치도교육청</p>';
+  h+='<div class="askbox"><div class="asktitle">✨ AI에게 물어보기</div><div class="row"><textarea id="qi" rows="2" placeholder="궁금한 점을 입력하세요" aria-label="질문"></textarea><button class="go" data-a="send" '+(busy?'disabled':'')+'>질문</button></div>';
+  if(!chat.length)h+='<div class="exs">'+EX.map(x=>'<button class="ex" data-ex="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>';
+  h+='<p class="hint">매뉴얼을 근거로 답하고, 매뉴얼에 없으면 공식 자료를 검색합니다. 중요한 내용은 원문으로 꼭 확인하세요.</p></div>';
+  if(chat.length){const msg=(m,i)=>'<div class="msg '+(m.r==='u'?'me':'ai')+'">'+(m.mode==='web'||m.mode==='ai'?'<div class="badge">'+(m.mode==='web'?'🌐 매뉴얼에 없는 내용 · 웹 검색 기반 답변':'⚠️ 매뉴얼에 없는 내용 · AI 일반 답변')+'</div>':m.mode==='manual'?'<div class="badge ok">📘 매뉴얼 근거 답변</div>':'')+esc(m.t)+(m.links&&m.links.length?'<div class="links">'+m.links.map(x=>'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title)+' ↗</a>').join('')+'</div>':'')+(m.src&&m.src.length?'<div class="chips">'+m.src.map(n=>'<button class="chip" data-p="'+n+'">'+n+'쪽</button>').join('')+'</div>':'')+(m.esc?'<button class="cta" data-e="'+i+'">장학사에게 문의하기</button>':'')+'</div>';
+   h+='<div class="chat">';for(let i=chat.length-1;i>=0;i--){if(chat[i].r==='a'&&i>0&&chat[i-1].r==='u'){h+=msg(chat[i-1],i-1)+msg(chat[i],i);i--}else h+=msg(chat[i],i)}
+   h+='</div><button class="clr" data-a="clr">대화 지우기</button>'}
+  h+=faqHtml();for(const g of D.groups){h+=grpHtml(g)}
   h+='<p class="sub" style="margin-top:24px">비공식 안내 앱 · 출처: 2026학년도 학교 체육 운영 방향(제주교육-2026-034)</p>';
-  if(partialRender&&$('#res')){$('#res').innerHTML=h;return}
-  A.innerHTML=h0+h+'</div>';
- }else if(tab==='ask'){
-  let h='<h1>매뉴얼에 물어보기</h1><p class="sub">매뉴얼 내용만 근거로 답하고, 근거 쪽수를 함께 보여줍니다.</p>';
-  if(!chat.length)h+='<div class="note">예: “학교스포츠클럽 특식비는 언제 쓸 수 있나요?”, “학교운동부 지도자 휴일근무수당 기준은?”</div>';
-  chat.forEach((m,i)=>{h+='<div class="msg '+(m.r==='u'?'me':'ai')+'">'+(m.mode==='web'||m.mode==='ai'?'<div class="badge">'+(m.mode==='web'?'🌐 매뉴얼에 없는 내용 · 웹 검색 기반 답변':'⚠️ 매뉴얼에 없는 내용 · AI 일반 답변')+'</div>':m.mode==='manual'?'<div class="badge ok">📘 매뉴얼 근거 답변</div>':'')+esc(m.t)+(m.links&&m.links.length?'<div class="links">'+m.links.map(x=>'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title)+' ↗</a>').join('')+'</div>':'')+(m.src&&m.src.length?'<div class="chips">'+m.src.map(n=>'<button class="chip" data-p="'+n+'">'+n+'쪽</button>').join('')+'</div>':'')+(m.esc?'<button class="cta" data-e="'+i+'">장학사에게 문의하기</button>':'')+'</div>'});
-  h+='<div class="row" style="margin-top:12px"><textarea id="qi" rows="2" placeholder="궁금한 점을 입력하세요" aria-label="질문"></textarea><button class="go" data-a="send" '+(busy?'disabled':'')+'>질문</button></div>';
   A.innerHTML=h;
  }else{
   A.innerHTML='<h1>안내</h1><p class="sub">학교체육 길잡이</p><div class="q"><p><b>비공식 안내 앱입니다</b></p><p>제주특별자치도교육청의 공식 앱이 아니며, 「2026학년도 학교 체육 운영 방향」(제주교육-2026-034)을 쉽게 찾아보도록 정리한 개인 제작 앱입니다. 정확한 기준과 최종 판단은 원문과 소속 교육지원청·도교육청의 안내를 따르세요.</p></div><div class="q"><p><b>홈 화면에 설치하기</b></p><p>아이폰(사파리): 공유 버튼 → 홈 화면에 추가\n안드로이드(크롬): 메뉴(⋮) → 앱 설치 또는 홈 화면에 추가</p></div><div class="q"><p><b>인터넷 없이도 열립니다</b></p><p>한 번 열어 두면 매뉴얼 열람과 검색은 오프라인에서도 작동합니다.</p></div>';
  }
  const pend=inq.filter(x=>!x.ans).length;
- $('#tabs').innerHTML=[['home','영역'],['ask','질문'],['info','안내']].map(([k,l])=>'<button data-t="'+k+'" aria-current="'+(tab===k)+'">'+l+(k==='box'&&owner&&pend?'<span class="dot">'+pend+'</span>':'')+'</button>').join('');
+ $('#tabs').innerHTML=[['home','영역'],['info','안내']].map(([k,l])=>'<button data-t="'+k+'" aria-current="'+(tab===k)+'">'+l+(k==='box'&&owner&&pend?'<span class="dot">'+pend+'</span>':'')+'</button>').join('');
 }
 async function ask(){
  const ta=$('#qi');const text=ta.value.trim();if(!text||busy)return;
- chat.push({r:'u',t:text});const hit=search(text,5);
+ chat.push({r:'u',t:text});const hit=search(text,5);window.scrollTo(0,0);
  if(!API&&!hit.length){chat.push({r:'a',t:'매뉴얼에서 관련 내용을 찾지 못했습니다. 다른 표현으로 다시 질문해 보세요.'});render();return}
  if(!API){chat.push({r:'a',t:'관련 내용이 있는 매뉴얼 쪽을 찾았습니다. 쪽수를 눌러 원문을 확인하세요.\n(AI 요약 답변은 서버 연결 후 제공됩니다.)',src:hit.map(h=>h[0])});render();return}
  busy=true;const m={r:'a',t:'매뉴얼을 찾아보는 중…',src:[]};chat.push(m);render();
@@ -187,9 +186,13 @@ document.addEventListener('click',async e=>{
  else if(d.i){for(const g of D.groups)for(const i of g.items)if(i.id===d.i)view=i;render();window.scrollTo(0,0)}
  else if(d.p){const s=secOf(+d.p);tab='home';view=s;render();const el=document.getElementById('p'+d.p);if(el)el.scrollIntoView()}
  else if(d.a==='send')ask();
+ else if(d.ex){const t=$('#qi');if(t){t.value=d.ex;ask()}}
+ else if(d.a==='clr'){chat=[];render()}
 });
 document.addEventListener('click',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.zoom){const z=document.createElement('div');z.id='zm';z.innerHTML='<b>닫기 ✕</b><img src="'+t.src+'">';z.onclick=()=>z.remove();document.body.appendChild(z)}});
+const EX=['학교스포츠클럽 특식비는 언제 쓸 수 있나요?','생존수영은 학년별로 몇 시간 운영하나요?','학생선수 재활치료비는 얼마까지 지원되나요?'];
 let partialRender=false;
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='qi'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask()}});
 document.addEventListener('input',e=>{if(e.target.id==='s'){q=e.target.value;partialRender=true;try{render()}finally{partialRender=false}}});
 render();
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
