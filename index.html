@@ -173,9 +173,10 @@ async function ask(){
  if(!API){chat.push({r:'a',t:'관련 내용이 있는 매뉴얼 쪽을 찾았습니다. 쪽수를 눌러 원문을 확인하세요.\n(AI 요약 답변은 서버 연결 후 제공됩니다.)',src:hit.map(h=>h[0])});render();return}
  busy=true;const m={r:'a',t:'매뉴얼을 찾아보는 중…',src:[]};chat.push(m);render();
  try{const r=await fetch(API+'/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:text,excerpts:hit.map(([n])=>({p:n,text:P[n].slice(0,2500)}))})});const j=await r.json();
-  if(!r.ok||!j.answer||j.answer.includes('NOT_FOUND')){m.t='매뉴얼에서 확인되는 근거를 찾지 못했습니다.';m.src=[]}
+  if(!r.ok){m.t='서버에서 오류가 났습니다. (오류: '+(j.error||r.status)+(j.status?' / '+j.status:'')+(j.detail?' / '+j.detail:'')+')';m.src=[]}
+  else if(!j.answer||j.answer.includes('NOT_FOUND')){m.t='매뉴얼에서 확인되는 근거를 찾지 못했습니다.';m.src=[]}
   else{m.t=j.answer.replace(/\[p\.(\d+)\]/g,'($1쪽)');m.t+='\n\n※ AI가 매뉴얼을 요약한 답변입니다. 중요한 사안은 근거 쪽의 원문을 꼭 확인하세요.';m.src=[...new Set([...j.answer.matchAll(/\[p\.(\d+)\]/g)].map(x=>+x[1]))]}
- }catch(e){m.t='답변을 가져오지 못했습니다. 연결 상태를 확인해 주세요.'}
+ }catch(e){m.t='답변을 가져오지 못했습니다. 연결 상태를 확인해 주세요. ('+(e&&e.message||e)+')'}
  busy=false;render();
 }
 document.addEventListener('click',async e=>{
