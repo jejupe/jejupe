@@ -88,6 +88,7 @@ td{padding:9px 11px;border-top:1px solid var(--line);vertical-align:top}td.f{fon
 .ii{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px;background:var(--card,#fff)}.ii .st{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px;margin-bottom:8px}.ii .st.w{background:#fdf1dc;color:#9a5b00}.ii .st.d{background:#e3f4e8;color:#1c6b33}.ii .qq{white-space:pre-wrap;word-break:break-word;font-size:15.5px;line-height:1.6}.ii .aa{white-space:pre-wrap;word-break:break-word;margin-top:10px;padding:12px;border-radius:10px;background:var(--sea2);font-size:15.5px;line-height:1.65}.ii .tm{font-size:12.5px;color:var(--mute);margin-top:6px}.fcard{display:flex;gap:8px;margin:0 0 10px;align-items:stretch}.fview{flex:1;display:block;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:inherit}.fview b{display:block;font-size:17px;line-height:1.5}.fview span{display:block;font-size:14px;opacity:.75;margin-top:2px}.fview em{display:block;font-style:normal;font-size:14px;font-weight:700;color:var(--ac,#1a6fd4);margin-top:6px}.fdl{flex:0 0 auto;display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-weight:700;font-size:15px;text-decoration:none;color:inherit;background:var(--card)}
 .xf .fview{padding:10px 14px}.xf .fview b{font-size:16px}
 .sub table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}.sub th{background:#4a4f55;color:#fff;padding:8px 2px;font-size:14px}.sub td{border:1px solid var(--line);padding:7px 6px;vertical-align:middle;line-height:1.45;overflow-wrap:anywhere;word-break:keep-all}.sub th:nth-child(1){width:7%}.sub th:nth-child(2){width:28%}.sub th:nth-child(4){width:15%}.sub td{padding:7px 4px}.sub .no{text-align:center;padding:7px 0}.sub .tt{font-weight:600}.sub .nb{text-align:center;font-weight:600}.sub .nb a{color:var(--ac,#1a6fd4);text-decoration:underline}.sub .h{font-weight:700;margin-top:3px}.sub .h:first-child{margin-top:0}.sub .s2{padding-left:8px;text-indent:-8px;margin-left:8px}
+.newsb{width:100%;margin:0 0 10px;min-height:46px;font-size:15px}
 </style>
 </head>
 <body>
@@ -228,6 +229,7 @@ document.addEventListener('click',async e=>{
  else if(d.a==='copy'){const u='https://jejupe.github.io/jejupe/';let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){try{const t=document.createElement('textarea');t.value=u;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(e2){}}
   b.textContent=ok?'복사했어요 ✓ 이제 사파리·크롬에 붙여넣으세요':'복사하지 못했어요. 주소: jejupe.github.io/jejupe';b.classList.toggle('ok',ok);setTimeout(()=>{b.textContent='앱 주소 복사하기';b.classList.remove('ok')},4000)}
  else if(d.ev)toggleEv(d.ev);
+ else if(d.news)toggleNews();
  else if(d.a==='push')enablePush();
  else if(d.a==='pushoff')disablePush();
  else if(d.a==='inqsend')sendInq();
@@ -239,16 +241,26 @@ document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='qi'&&e.key==
 document.addEventListener('input',e=>{if(e.target.id==='s'){q=e.target.value;partialRender=true;try{render()}finally{partialRender=false}}});
 
 const DEMO_EV=[['2026-12-04','동계강화훈련 계획서 제출 (초등학교 → 교육지원청)',98],['2026-12-09','생존수영교육 운영 결과 제출 (지역교육청 → 도교육청)',98],['2026-12-11','학생건강체력평가 NEIS 통계 제출 (초·중 → 교육지원청)',98],['2026-12-18','체육 동아리 지도 사례 연구발표대회 보고서 제출',25],['2026-12-18','학생선수 재활치료비 신청서·청구서 제출 (학교 → 도교육청)',98]].map((x,i)=>({id:'demo'+i,date:x[0],title:x[1],page:x[2]}));
-let EV=(()=>{try{return JSON.parse(LS.g('pe_ev')||'[]')}catch(e){return[]}})(),evsub=new Set((()=>{try{return JSON.parse(LS.g('pe_evsub')||'[]')}catch(e){return[]}})()),evmsg='';
+let EV=(()=>{try{return JSON.parse(LS.g('pe_ev')||'[]')}catch(e){return[]}})(),evsub=new Set((()=>{try{return JSON.parse(LS.g('pe_evsub')||'[]')}catch(e){return[]}})()),evmsg='',evnews=LS.g('pe_evnews')==='1';
 const todayK=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
 const ddiff=d=>Math.round((Date.parse(d+'T00:00:00Z')-Date.parse(todayK()+'T00:00:00Z'))/864e5);
 const dkor=d=>{const t=new Date(d+'T00:00:00Z');return (t.getUTCMonth()+1)+'월 '+t.getUTCDate()+'일('+'일월화수목금토'[t.getUTCDay()]+')'};
 function evRow(e){const n=ddiff(e.date),on=evsub.has(e.id);return '<div class="ev"><div class="dd'+(n<=3?' soon':'')+'">'+(n===0?'오늘':'D-'+n)+'</div><div class="et"><b>'+esc(e.title)+'</b><span>'+dkor(e.date)+(e.page?' · <button class="pgl" data-p="'+e.page+'">'+e.page+'쪽 원문</button>':'')+(e.file&&e.file.id?' · <a class="pgl" href="'+API+'/file/'+esc(e.file.id)+'" target="_blank" rel="noopener">📎 공문 보기</a>':'')+'</span></div><button class="bell'+(on?' on':'')+'" data-ev="'+esc(e.id)+'">'+(on?'✓ 알림 켜짐':'알림 받기')+'</button></div>'}
 function evHtml(){const list=(API?EV:DEMO_EV).filter(e=>ddiff(e.date)>=0).sort((a,b)=>a.date.localeCompare(b.date));
- return '<div class="evc" id="evcard"><p class="evs">제출·신청 일정입니다. <b>알림 받기</b>를 누르면 3일 전과 당일 오전 9시에 알려 드려요. 날짜는 바뀔 수 있으니 공문으로 꼭 확인하세요.</p>'+(list.length?list.map(evRow).join(''):'<p class="sub" style="margin:14px 0 4px">예정된 일정이 아직 없어요.</p>')+'<p class="evm" id="evm">'+esc(evmsg)+'</p></div>'}
+ return '<div class="evc" id="evcard"><button class="bell newsb'+(evnews?' on':'')+'" data-news="1">'+(evnews?'✓ 새 일정 알림 켜짐':'🔔 새 일정이 올라오면 알림 받기')+'</button><p class="evs">제출·신청 일정입니다. <b>알림 받기</b>를 누르면 3일 전과 당일 오전 9시에 알려 드려요. 날짜는 바뀔 수 있으니 공문으로 꼭 확인하세요.</p>'+(list.length?list.map(evRow).join(''):'<p class="sub" style="margin:14px 0 4px">예정된 일정이 아직 없어요.</p>')+'<p class="evm" id="evm">'+esc(evmsg)+'</p></div>'}
 function evRender(A){A.innerHTML='<h1>다가오는 일정</h1><p class="sub">제출·신청 마감을 놓치지 않도록</p>'+evHtml();loadEvents()}
 async function loadEvents(){if(!API)return;try{const r=await fetch(API+'/events');if(!r.ok)return;const j=await r.json();EV=j.items||[];LS.s('pe_ev',JSON.stringify(EV));const ids=new Set(EV.map(e=>e.id));let ch=false;evsub.forEach(i=>{if(!ids.has(i)){evsub.delete(i);ch=true}});if(ch)LS.s('pe_evsub',JSON.stringify([...evsub]));if(tab==='ev'){const c=$('#evcard');if(c)c.outerHTML=evHtml()}}catch(e){}}
 async function ensurePush(){if(!pushOK())return false;try{if(Notification.permission==='default')await Notification.requestPermission();if(Notification.permission!=='granted')return false;const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUB)});const r=await api('/push',{sub:sub.toJSON()});pushOn=r.ok;return r.ok}catch(e){return false}}
+async function toggleNews(){
+ if(!API){evmsg='미리보기에서는 알림을 켤 수 없어요. 실제 앱에서 사용해 주세요.';const m=$('#evm');if(m)m.textContent=evmsg;return}
+ if(!evnews){
+  if(!pushOK()){evmsg=isIOS&&!standalone()?'아이폰은 홈 화면에 추가한 앱에서만 알림을 받을 수 있어요. (안내 탭의 앱 설치하기 참고)':'이 브라우저에서는 알림을 지원하지 않아요.'}
+  else if(!(await ensurePush())){evmsg=Notification.permission==='denied'?'알림이 차단되어 있어요. 기기 설정에서 이 앱의 알림을 허용해 주세요.':'알림을 켜지 못했어요. 알림 허용을 눌러 주세요.'}
+  else{try{const r=await api('/events/news',{on:true});if(r.ok){evnews=true;evmsg=''}else evmsg='설정하지 못했어요. 잠시 후 다시 시도해 주세요.'}catch(e){evmsg='연결에 실패했어요.'}}
+ }else{evnews=false;evmsg='';try{await api('/events/news',{on:false})}catch(e){}}
+ LS.s('pe_evnews',evnews?'1':'0');
+ const c=$('#evcard');if(c)c.outerHTML=evHtml();
+}
 async function toggleEv(id){
  if(!API){evmsg='미리보기에서는 알림을 켤 수 없어요. 실제 앱에서 사용해 주세요.';const m=$('#evm');if(m)m.textContent=evmsg;return}
  const on=evsub.has(id);
