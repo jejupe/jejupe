@@ -283,6 +283,19 @@ async function sendInq(){if(sending)return;const school=($('#fs').value||'').tri
  sending=false;const b=$('#fsend');if(b)b.disabled=false}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadEvents();if(tab==='inq'||LS.g('pe_has'))loadInq()}});
 (function(){const t=new URLSearchParams(location.search).get('tab');if(t==='inq'||t==='home'||t==='info'||t==='ev')tab=t})();
+const TABS=['info','home','ev','inq'];
+function goTab(k,dir){tab=k;view=null;render();window.scrollTo(0,0);try{$('#app').animate([{transform:'translateX('+(dir*28)+'px)',opacity:.35},{transform:'none',opacity:1}],{duration:200,easing:'ease-out'})}catch(e){}}
+(function(){let sx=0,sy=0,st=0,ok=false;
+ const hscroll=el=>{for(;el&&el!==document.body;el=el.parentElement){const o=getComputedStyle(el).overflowX;if((o==='auto'||o==='scroll')&&el.scrollWidth>el.clientWidth+2)return true}return false};
+ document.addEventListener('touchstart',e=>{ok=false;if(e.touches.length!==1||document.getElementById('zm'))return;const t=e.touches[0],el=e.target;
+  if(t.clientX<24||t.clientX>innerWidth-24)return;
+  if(el.closest&&el.closest('input,textarea,select,.tabs'))return;if(hscroll(el))return;
+  sx=t.clientX;sy=t.clientY;st=Date.now();ok=true},{passive:true});
+ document.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-st>800)return;
+  const sel=getSelection&&getSelection().toString();if(sel)return;
+  const i=TABS.indexOf(tab),n=i+(dx<0?1:-1);if(n<0||n>=TABS.length)return;goTab(TABS[n],dx<0?1:-1)},{passive:true});
+})();
 render();
 loadEvents();
 if(LS.g('pe_has')&&tab!=='inq')loadInq();
