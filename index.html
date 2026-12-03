@@ -105,6 +105,7 @@ td{padding:9px 11px;border-top:1px solid var(--line);vertical-align:top}td.f{fon
 .gtck span{flex:1;font-weight:600}.gtck input{width:22px!important;height:22px;flex:none;margin:0}
 .gtl select.tx{width:100%;margin-top:6px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-sizing:border-box}.gtl select+input.tx{margin-top:8px}
 .gtsr{display:flex;gap:8px;margin-top:6px}.gtsr .tx{flex:1}.gtsr .obb{width:auto;margin:0!important;padding:0 18px;min-height:0;font-size:16px;flex:none}.gtres{display:grid;gap:6px;margin:8px 0 2px}.gtres button{text-align:left;background:var(--sea2);border-radius:12px;padding:10px 14px}.gtres b{display:block;font-size:16px}.gtres small{display:block;font-size:13px;color:var(--mute)}
+.gtg{font-size:14px;font-weight:800;color:var(--mute);margin:14px 2px -4px}
 </style>
 </head>
 <body>
@@ -443,10 +444,15 @@ async function gtBuild(d){const base=await gtBase();const enc=new TextEncoder();
  const doc=new DOMParser().parseFromString(base.files['Contents/section0.xml'].t,'application/xml');const sec=doc.documentElement;const P=Array.from(sec.childNodes).filter(n=>n.nodeType===1);
  const S=d.school||{};
  // 머리 표
- const head=P[0];const rep={'自主 創造 協同':S.motto||'','jeil.jje.hs.kr':S.web,'우편번호 : 63087':S.zip?'우편번호 : '+S.zip:'','제주시 진군길 22(노형동)':S.addr,'제주제일고등학교':S.name,'예체능교육부':S.dept,'[체육실] 064)740-8200':S.tel};
+ const head=P[0];const rep={'自主 創造 協同':S.motto||'','jeil.jje.hs.kr':S.web,'예체능교육부':S.dept,'[체육실] 064)740-8200':S.tel};
  gtAll(head,'t').forEach(t=>{const k=t.textContent;if(k in rep)t.textContent=rep[k]==null?'':rep[k]});
  const ttl=gtAll(head,'tc').find(tc=>gtAll(tc,'t').some(t=>/풋살 대회 참가 신청 안내|제19회 전국/.test(t.textContent)));
  if(ttl){const ts=gtAll(ttl,'t');ts[0].textContent=' '+d.title;ts.slice(1).forEach(t=>t.textContent='')}
+ {const ac=gtAll(head,'tc').find(tc=>gtAll(tc,'t').some(t=>/^우편번호/.test(t.textContent)));
+  if(ac){const sub=gtAll(ac,'subList')[0];const ps=gtKids(sub,'p');const lines=[S.zip?'우편번호 '+S.zip:'',S.addr||'',S.name||''].filter(Boolean);ps.slice(1).forEach(x=>x.remove());let prev=ps[0];
+   lines.forEach((ln,i)=>{const q=i?gtClone(ps[0]):ps[0];q.setAttribute('paraPrIDRef','26');gtSetP(q,ln,null,'24');if(i)sub.insertBefore(q,prev.nextSibling);prev=q})}
+  const mc=gtAll(head,'t').find(t=>t.textContent===(S.motto||''));
+  gtAll(head,'run').forEach(r=>{if(r.getAttribute('charPrIDRef')==='22')r.setAttribute('charPrIDRef','19')})}
  gtAll(head,'linesegarray').forEach(x=>x.remove());
  const out=[head];const add=p=>out.push(p);
  // 본문
@@ -455,14 +461,15 @@ async function gtBuild(d){const base=await gtBase();const enc=new TextEncoder();
  let n=0;(d.items||[]).forEach(([k,v])=>{n++;add(gtSetP(gtClone(P[7]),'  '+n+'. '+k+(v?': '+v:'')))});
  if(d.table&&d.table.rows&&d.table.rows.length){n++;add(gtSetP(gtClone(P[13]),'  '+n+'. '+(d.table.label||'세부 일정')));const tp=gtClone(P[14]);gtAll(tp,'linesegarray').forEach(x=>x.remove());gtSchedule(gtAll(tp,'tbl')[0],d.table.cols||['날짜','시간','장소','내용'],d.table.rows);add(tp);add(gtClone(P[15]))}
  if(d.note)add(gtSetP(gtClone(P[16]),d.note));
- (d.boxes||[]).filter(b=>b&&b.lines&&b.lines.length).forEach(b=>{n++;add(gtClone(P[17]));add(gtSetP(gtClone(P[18]),'  '+n+'. '+b.label));const bp=gtClone(P[19]);const tbl=gtAll(bp,'tbl')[0];const tc=gtAll(tbl,'tc')[0];
-  gtCell(tc,b.lines.map(l=>/^[•※\-]/.test(l)?l:'• '+l));const h=Math.max(1800,b.lines.length*1200+500);gtKids(tc,'cellSz')[0].setAttribute('height',h);const sz=gtKids(tbl,'sz')[0];if(sz)sz.setAttribute('height',h);gtAll(bp,'linesegarray').forEach(x=>x.remove());add(bp)});
+ (d.boxes||[]).filter(b=>b&&b.lines&&b.lines.length).forEach(b=>{n++;add(gtClone(P[17]));add(gtSetP(gtClone(P[18]),'  '+n+'. '+b.label));
+  b.lines.forEach(l=>{const q=gtClone(P[7]);q.setAttribute('paraPrIDRef','34');add(gtSetP(q,'     '+(/^[•※\-]/.test(l)?l:'• '+l),'53','46'))})});
+ if((d.closing||[]).length){add(gtClone(P[6]));(d.closing||[]).forEach(t=>add(gtSetP(gtClone(P[2]),' '+t.replace(/^\s+/,''),'53')))}
  add(gtClone(P[26]));add(gtClone(P[27]));
  add(gtSetP(gtClone(P[30]),d.date||''));add(gtClone(P[31]));add(gtSetP(gtClone(P[32]),gtSpaced((S.name||'')+'장')));
- if(d.form){const F=d.form;add(gtClone(P[33]));add(gtSetP(gtClone(P[34]),F.title||(d.title+' 신청서')));const ft=gtClone(P[35]);gtAll(ft,'linesegarray').forEach(x=>x.remove());add(ft);add(gtClone(P[36]));
+ if(d.form){const F=d.form;{const c=gtClone(P[33]);c.setAttribute('paraPrIDRef','24');gtSetP(c,'-'.repeat(50)+'  절  취  선  '+'-'.repeat(50));add(c)}add(gtSetP(gtClone(P[34]),F.title||(d.title+' 신청서')));const ft=gtClone(P[35]);gtAll(ft,'linesegarray').forEach(x=>x.remove());add(ft);add(gtClone(P[36]));
   add(gtSetP(gtClone(P[37]),' '+(F.statement||'위 안내 사항을 확인하였으며, 신청서를 제출합니다.')));add(gtClone(P[38]));const cp=gtClone(P[39]);gtAll(cp,'linesegarray').forEach(x=>x.remove());add(cp);add(gtClone(P[40]));
-  const pl=['  - 수집·이용 목적: '+(F.purpose||d.title+' 신청'),'  - 수집 항목: 학년, 반, 번호, 이름, 학생 연락처, 보호자 성함·연락처, 학생과의 관계','  - 보유 기간: '+(F.keep||'목적 달성 후 즉시 파기'),'  - 동의를 거부할 수 있으며, 거부 시 신청이 제한될 수 있습니다.'];
-  pl.forEach(t=>add(gtSetP(gtClone(P[37]),t,null,'13')));add(gtClone(P[40]));
+  const pl=[' - 수집·이용 목적: '+(F.purpose||d.title+' 신청'),' - 수집 항목: 학년, 반, 번호, 이름, 학생 연락처, 보호자 성함·연락처, 학생과의 관계',' - 보유 기간: '+(F.keep||'목적 달성 후 즉시 파기'),' - 동의를 거부할 수 있으며, 거부 시 신청이 제한될 수 있습니다.'];
+  pl.forEach(t=>{const q=gtClone(P[37]);q.setAttribute('paraPrIDRef','34');add(gtSetP(q,t,null,'46'))});add(gtClone(P[40]));
   const yr=(String(d.date).match(/\d{4}/)||[''])[0];add(gtSetP(gtClone(P[41]),yr+'.   .   .'));for(let i=42;i<=46;i++)add(gtClone(P[i]));
   const last=gtClone(P[47]);gtAll(last,'t').forEach(t=>{t.textContent=t.textContent.replace('제주제일고등학교',S.name||'')});add(last)}
  // 표 id가 겹치지 않게
@@ -484,16 +491,18 @@ async function gtBuild(d){const base=await gtBase();const enc=new TextEncoder();
 
 // ───────── 가정통신문 탭 ─────────
 const GT_CATS={
- comp:{t:'대회·리그 참가 안내',ic:'🏆',ex:'도민체전, 스포츠클럽 리그·축전, 전국 대회',f:['대회명','대회 기간','장소','대상·참가 학생','신청 기한','제출처','인솔·지도교사'],memo:'경기 일정, 집결 장소, 이동 방법, 준비물 등을 자유롭게 적어 주세요.\n예) 11/6 9:30 제주공항 집결, 10:50 청주행 출발, 14:30 훈련'},
- trip:{t:'체험학습·행사 참가 안내',ic:'🚌',ex:'우수학생 체험학습, 경기 관람, 1박 2일 행사',f:['행사명','일정','장소','대상','신청 기한','제출처','인솔교사','숙박 장소'],memo:'날짜별·시간별 일정, 식사, 준비물, 유의사항 등을 자유롭게 적어 주세요.'},
- prog:{t:'프로그램·방과후 운영 안내',ic:'🏸',ex:'방학 체육 프로그램, 스포츠클럽 방과후, 건강체력교실',f:['프로그램명','운영 기간','장소','대상','신청 기한','제출처','수강료·비용'],memo:'강좌별 이름, 날짜, 시간, 인원을 적어 주세요.\n예) 농구 7/23~24 15:00~17:30 15명'},
- reg:{t:'학생선수 등록·행정 안내',ic:'📝',ex:'개인 학생선수 등록, 대회 참가 절차, 서류 제출',f:['안내 제목','대상','제출 기한','제출처','제출 서류'],memo:'근거 법령, 절차, 유의사항 등을 자유롭게 적어 주세요.'}};
+ comp:{g:'행사·프로그램',t:'대회·리그 참가 안내',ic:'🏆',ex:'도민체전, 스포츠클럽 리그·축전, 전국 대회',f:['대회명','대회 기간','장소','대상·참가 학생','신청 기한','제출처','인솔·지도교사'],memo:'경기 일정, 집결 장소, 이동 방법, 준비물 등을 자유롭게 적어 주세요.\n예) 11/6 9:30 제주공항 집결, 10:50 청주행 출발, 14:30 훈련'},
+ trip:{g:'행사·프로그램',t:'체험학습·행사 참가 안내',ic:'🚌',ex:'우수학생 체험학습, 경기 관람, 1박 2일 행사',f:['행사명','일정','장소','대상','신청 기한','제출처','인솔교사','숙박 장소'],memo:'날짜별·시간별 일정, 식사, 준비물, 유의사항 등을 자유롭게 적어 주세요.'},
+ prog:{g:'행사·프로그램',t:'프로그램·방과후 운영 안내',ic:'🏸',ex:'방학 체육 프로그램, 스포츠클럽 방과후, 건강체력교실',f:['프로그램명','운영 기간','장소','대상','신청 기한','제출처','수강료·비용'],memo:'강좌별 이름, 날짜, 시간, 인원을 적어 주세요.\n예) 농구 7/23~24 15:00~17:30 15명'},
+ reg:{g:'학생선수',t:'학생선수 등록 안내',ic:'📝',ex:'개인 학생선수 등록, 선수등록 신청서 제출',f:['안내 제목','대상·종목','제출 기한','제출처','제출 서류'],memo:'근거 법령, 출석인정결석 허용일수, 대회 참가 절차 등을 자유롭게 적어 주세요.'},
+ rule:{g:'학생선수',t:'제도·규정 안내',ic:'📘',ex:'최저학력제, 출석인정결석, 대회 참가 제한',noform:1,f:['안내 제목','관련 법규','시행일','적용 대상'],memo:'적용 과목·기준, 성적 적용 시기, 대회 참가 제한, 예외 사항 등을 적어 주세요.\n예) 국어·영어·사회 학년 평균 30%, 1학기 말부터 적용'},
+ letter:{g:'학생선수',t:'학교장 청렴 서한문',ic:'✉️',ex:'청렴한 학교운동부 운영을 위한 학교장 서한',noform:1,f:['서한 제목'],memo:'전하고 싶은 내용을 자유롭게 적어 주세요.\n예) 지도자 인건비·대회 경비 학교 지원, 후원금 학교회계 편입, 운영비 분기별 공개'}};
 const GT_OPT=['숙박 장소'];
 const GT_PH={'신청 기한':'예) 10. 23.(금)까지','제출 기한':'예) 3. 23.(월)까지','제출처':'예) 담임교사, 체육교과실'};
 const TOOLS=[{id:'gt',ic:'📨',t:'가정통신문 만들기',d:'기본 정보만 넣으면 AI가 써서 한글(hwpx) 파일로'}];
 function toolRender(A){if(toolView==='gt'){gtRender(A);return}
  A.innerHTML='<h1>체육교사 업무지원</h1><p class="sub">체육 업무를 덜어 주는 도구 모음이에요.</p><div class="hubs">'+TOOLS.map(x=>'<button class="hub" data-tool="'+x.id+'"><span class="hi">'+x.ic+'</span><span><b>'+x.t+'</b><small>'+x.d+'</small></span></button>').join('')+'</div><p class="gth">필요한 기능이 있으면 안내 탭의 ‘오류 제보·개선 의견 보내기’로 알려 주세요.</p>'}
-let gtStep='cat',gtCat='',gtIn={},gtDraft=null,gtBusy=false,gtMsg='';
+let gtSub=false,gtStep='cat',gtCat='',gtIn={},gtDraft=null,gtBusy=false,gtMsg='';
 try{const o=JSON.parse(LS.g('pe_gt_draft')||'null');if(o&&o.cat&&GT_CATS[o.cat]){gtCat=o.cat;gtIn=o.inp||{};gtDraft=o.draft||null;gtStep=gtDraft?'edit':'input'}}catch(e){}
 const gtSchool=()=>{try{return JSON.parse(LS.g('pe_gt_school')||'{}')}catch(e){return{}}};
 const gtSaveState=()=>LS.s('pe_gt_draft',JSON.stringify({cat:gtCat,inp:gtIn,draft:gtDraft}));
@@ -510,22 +519,22 @@ async function gtFind(){gtSchKeep=true;const q=(gv('gtsname')||'').trim();if(q.l
  if(!API){gtSchRes=[{name:q.endsWith('학교')?q:q+'(예시)',addr:'제주시 예시로 1',zip:'63000',tel:'064-000-0000',web:'example.jje.hs.kr'}];render();return}
  gtSchBusy=true;render();try{const r=await fetch(API+'/school?q='+encodeURIComponent(q));const j=await r.json();gtSchRes=j.items||[];if(j.error)gtMsg=j.error}catch(e){gtSchRes=[];gtMsg='학교 정보를 불러오지 못했어요. 직접 적어 주세요.'}gtSchBusy=false;render()}
 function gtRender(A){let h='<button class="lnk" data-tool="">‹ 업무지원 목록</button><h1>가정통신문 만들기</h1><p class="sub">기본 정보만 넣으면 AI가 가정통신문을 쓰고, 한글(hwpx) 파일로 내려받을 수 있어요.</p>'+gtSchoolHtml();
- if(gtStep==='cat'){h+='<p class="fh">어떤 가정통신문인가요?</p><div class="hubs">'+Object.entries(GT_CATS).map(([k,c])=>'<button class="hub" data-g="cat" data-c="'+k+'"><span class="hi">'+c.ic+'</span><span><b>'+c.t+'</b><small>'+c.ex+'</small></span></button>').join('')+'</div>'}
+ if(gtStep==='cat'){const card=(k,c)=>'<button class="hub" data-g="cat" data-c="'+k+'"><span class="hi">'+c.ic+'</span><span><b>'+c.t+'</b><small>'+c.ex+'</small></span></button>';if(gtSub){h+='<div class="gtbar"><button class="lnk" data-g="unsub">‹ 종류 다시 고르기</button><b>🏅 학생선수 관련 안내</b></div><p class="fh">어떤 안내인가요?</p><div class="hubs">'+['reg','rule','letter'].map(k=>card(k,GT_CATS[k])).join('')+'</div>'}else h+='<p class="fh">어떤 가정통신문인가요?</p><div class="hubs">'+['comp','prog','trip'].map(k=>card(k,GT_CATS[k])).join('')+'<button class="hub" data-g="sub"><span class="hi">🏅</span><span><b>학생선수 관련 안내</b><small>선수 등록, 최저학력제 등 제도 안내, 학교장 청렴 서한문</small></span></button></div>'}
  else if(gtStep==='input'){const c=GT_CATS[gtCat];h+='<div class="gtbar"><button class="lnk" data-g="back">‹ 종류 다시 고르기</button><b>'+c.ic+' '+c.t+'</b></div>'+
   c.f.map((l,i)=>GT_OPT.includes(l)?(()=>{const on=!!(gtIn[l]||'').trim()||gtIn['_o'+l];return '<label class="gtl">'+l+'<select class="tx" id="gs'+i+'" data-gopt="'+i+'"><option value="">없음</option><option value="1"'+(on?' selected':'')+'>직접 입력</option></select><input class="tx" id="gf'+i+'" value="'+esc(gtIn[l]||'')+'" placeholder="예) 브라운도트 제천 화산점"'+(on?'':' style="display:none"')+'></label>'})():'<label class="gtl">'+l+'<input class="tx" id="gf'+i+'" value="'+esc(gtIn[l]||'')+'" placeholder="'+esc(GT_PH[l]||'')+'"></label>').join('')+
   '<label class="gtl">자세한 내용(자유롭게)<textarea id="gmemo" rows="6" placeholder="'+esc(c.memo)+'">'+esc(gtIn._memo||'')+'</textarea></label>'+
-  '<label class="gtck"><input type="checkbox" id="gform" '+(gtIn._form===false?'':'checked')+'><span>아래쪽에 신청서·개인정보 동의서 넣기</span></label>'+
+  '<label class="gtck"><input type="checkbox" id="gform" '+((gtIn._form===false||(gtIn._form==null&&c.noform))?'':'checked')+'><span>아래쪽에 신청서·개인정보 동의서 넣기</span></label>'+
   '<p class="gth">학생 이름·연락처 같은 개인정보는 적지 마세요. 적은 내용은 글을 쓰기 위해 AI 서비스로 보내집니다.</p>'+
   '<button class="obb" data-g="ai" '+(gtBusy?'disabled':'')+'>'+(gtBusy?'AI가 쓰는 중… (10~20초)':'✨ AI로 가정통신문 쓰기')+'</button>'}
  else{const d=gtDraft||{};const tb=d.table||{};h+='<div class="gtbar"><button class="lnk" data-g="toinput">‹ 입력으로 돌아가기</button><b>'+GT_CATS[gtCat].ic+' 내용 확인·고치기</b></div><p class="gth">AI가 쓴 내용입니다. 사실과 맞는지 꼭 확인하고 고친 뒤 내려받으세요.</p>'+
   '<label class="gtl">제목<input class="tx" id="ge_t" value="'+esc(d.title||'')+'"></label>'+
   '<label class="gtl">본문 <small>(문단은 빈 줄로 나눠요 · **두 별표** 사이 글자는 굵게+밑줄)</small><textarea id="ge_b" rows="8">'+esc((d.body||[]).join('\n\n'))+'</textarea></label>'+
   '<label class="gtl">안내 항목 <small>(한 줄에 "항목: 내용")</small><textarea id="ge_i" rows="5">'+esc((d.items||[]).map(x=>x[0]+(x[1]?': '+x[1]:'')).join('\n'))+'</textarea></label>'+
-  '<label class="gtl">표 제목<input class="tx" id="ge_tl" value="'+esc(tb.label||'세부 일정')+'"></label>'+
+  '<label class="gtl">맺음 문단 <small>(안내 항목 아래에 오는 글 · 비워도 돼요)</small><textarea id="ge_c" rows="3">'+esc((d.closing||[]).join('\n\n'))+'</textarea></label>'+'<label class="gtl">표 제목<input class="tx" id="ge_tl" value="'+esc(tb.label||'세부 일정')+'"></label>'+
   '<label class="gtl">표 칸 이름 <small>(4칸, | 로 구분)</small><input class="tx" id="ge_tc" value="'+esc((tb.cols||['날짜','시간','장소','내용']).join(' | '))+'"></label>'+
   '<label class="gtl">표 내용 <small>(한 줄에 한 행, | 로 4칸 구분 · 비우면 표 없음)</small><textarea id="ge_tr" rows="6">'+esc((tb.rows||[]).map(r=>r.join(' | ')).join('\n'))+'</textarea></label>'+
   '<label class="gtl">표 아래 안내 한 줄<input class="tx" id="ge_n" value="'+esc(d.note||'')+'"></label>'+
-  '<label class="gtl">목록 상자 <small>([준비물]처럼 대괄호로 제목, 아래 줄에 내용)</small><textarea id="ge_x" rows="7">'+esc((d.boxes||[]).map(b=>'['+b.label+']\n'+b.lines.join('\n')).join('\n'))+'</textarea></label>'+
+  '<label class="gtl">준비물·유의사항 등 목록 <small>([준비물]처럼 대괄호로 제목, 아래 줄에 내용)</small><textarea id="ge_x" rows="7">'+esc((d.boxes||[]).map(b=>'['+b.label+']\n'+b.lines.join('\n')).join('\n'))+'</textarea></label>'+
   '<label class="gtck"><input type="checkbox" id="ge_f" '+(d.form?'checked':'')+'><span>신청서·개인정보 동의서 넣기</span></label>'+
   '<label class="gtl">신청서 제목<input class="tx" id="ge_ft" value="'+esc((d.form&&d.form.title)||((d.title||'').replace(/ ?안내$/,'')+' 신청서'))+'"></label>'+
   '<label class="gtl">개인정보 수집·이용 목적<input class="tx" id="ge_fp" value="'+esc((d.form&&d.form.purpose)||'')+'"></label>'+
@@ -536,7 +545,7 @@ function gtRender(A){let h='<button class="lnk" data-tool="">‹ 업무지원 �
  A.innerHTML=h}
 function gtReadInput(){if(gtStep!=='input')return;const c=GT_CATS[gtCat];c.f.forEach((l,i)=>{const sel=document.getElementById('gs'+i);if(sel){gtIn['_o'+l]=sel.value==='1';gtIn[l]=sel.value==='1'?gv('gf'+i):''}else gtIn[l]=gv('gf'+i)});gtIn._memo=gv('gmemo');const f=document.getElementById('gform');if(f)gtIn._form=f.checked;gtSaveState()}
 function gtReadEdit(){if(gtStep!=='edit'||!gtDraft)return;const d=gtDraft;d.title=gv('ge_t').trim();d.body=gv('ge_b').split(/\n\s*\n/).map(s=>s.trim().replace(/\n/g,' ')).filter(Boolean);
- d.items=gv('ge_i').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const i=s.indexOf(':');return i>0?[s.slice(0,i).trim(),s.slice(i+1).trim()]:[s,'']});
+ d.closing=gv('ge_c').split(/\n\s*\n/).map(s=>s.trim().replace(/\n/g,' ')).filter(Boolean);d.items=gv('ge_i').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const i=s.indexOf(':');return i>0?[s.slice(0,i).trim(),s.slice(i+1).trim()]:[s,'']});
  const rows=gv('ge_tr').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const a=s.split('|').map(x=>x.trim());while(a.length<4)a.push('');return a.slice(0,3).concat([a.slice(3).join(' ')])});
  const cols=gv('ge_tc').split('|').map(x=>x.trim());while(cols.length<4)cols.push('');d.table=rows.length?{label:gv('ge_tl').trim()||'세부 일정',cols:cols.slice(0,4),rows}:null;d.note=gv('ge_n').trim();
  const bx=[];gv('ge_x').split('\n').forEach(s=>{s=s.trim();if(!s)return;const m=s.match(/^\[(.+)\]$/);if(m)bx.push({label:m[1].trim(),lines:[]});else{if(!bx.length)bx.push({label:'안내',lines:[]});bx[bx.length-1].lines.push(s.replace(/^[•\-·]\s*/,''))}});d.boxes=bx.filter(b=>b.lines.length);
@@ -548,7 +557,7 @@ async function gtAI(){if(gtBusy)return;const c=GT_CATS[gtCat];if(!gtSchool().nam
  if(!c.f.some(l=>(gtIn[l]||'').trim())&&!(gtIn._memo||'').trim()){gtMsg='내용을 하나 이상 입력해 주세요.';render();return}
  gtBusy=true;gtMsg='';render();
  try{let draft;if(!API){await new Promise(r=>setTimeout(r,600));draft=gtDemo()}
-  else{const f={};c.f.forEach(l=>f[l]=gtIn[l]||'');const r=await fetch(API+'/letter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev:DEV,cat:gtCat,fields:f,memo:gtIn._memo||'',form:gtIn._form!==false})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.draft)throw new Error(j.error||'AI 작성에 실패했어요. 잠시 후 다시 시도해 주세요.');draft=j.draft}
+  else{const f={};c.f.forEach(l=>f[l]=gtIn[l]||'');const r=await fetch(API+'/letter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev:DEV,cat:gtCat,fields:f,memo:gtIn._memo||'',form:gtIn._form==null?!c.noform:gtIn._form!==false})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.draft)throw new Error(j.error||'AI 작성에 실패했어요. 잠시 후 다시 시도해 주세요.');draft=j.draft}
   draft.date=gtToday();gtDraft=draft;gtStep='edit';gtMsg=API?'':'(미리보기라 AI 대신 간단한 예시 글을 넣었어요)';gtSaveState()}
  catch(e){gtMsg=e.message||'AI 작성에 실패했어요.'}
  gtBusy=false;render();window.scrollTo(0,0)}
@@ -559,11 +568,13 @@ async function gtDownload(){gtReadEdit();const d=gtDraft;const S=gtSchool();if(!
  catch(e){if(m)m.textContent='파일을 만들지 못했어요: '+(e.message||e)}}
 function gtAct(g,b){gtReadInput();gtReadEdit();
  if(g==='cat'){gtCat=b.dataset.c;gtStep='input';gtMsg='';gtSaveState();render();window.scrollTo(0,0)}
- else if(g==='back'){gtStep='cat';gtMsg='';render()}
+ else if(g==='back'){gtStep='cat';gtSub=['reg','rule','letter'].includes(gtCat);gtMsg='';render()}
+ else if(g==='sub'){gtSub=true;render();window.scrollTo(0,0)}
+ else if(g==='unsub'){gtSub=false;render()}
  else if(g==='toinput'){gtStep='input';gtMsg='';render()}
  else if(g==='ai'||g==='ai2')gtAI();
  else if(g==='dl')gtDownload();
- else if(g==='new'){gtStep='cat';gtCat='';gtIn={};gtDraft=null;gtMsg='';LS.s('pe_gt_draft','');render();window.scrollTo(0,0)}
+ else if(g==='new'){gtSub=false;gtStep='cat';gtCat='';gtIn={};gtDraft=null;gtMsg='';LS.s('pe_gt_draft','');render();window.scrollTo(0,0)}
  else if(g==='nologo'){LS.s('pe_gt_logo','');render()}
  else if(g==='sfind')gtFind();
  else if(g==='spick'){const x=gtSchRes&&gtSchRes[+b.dataset.k];if(x){const S=gtSchool();Object.assign(S,{name:x.name,zip:x.zip,addr:x.addr,tel:x.tel,web:x.web});LS.s('pe_gt_school',JSON.stringify(S));gtSchRes=null;gtMsg='';render()}}}
