@@ -495,7 +495,7 @@ const GT_CATS={
  trip:{g:'행사·프로그램',t:'체험학습·행사 참가 안내',ic:'🚌',ex:'우수학생 체험학습, 경기 관람, 1박 2일 행사',f:['행사명','일정','장소','대상','신청 기한','제출처','인솔교사','숙박 장소'],memo:'날짜별·시간별 일정, 식사, 준비물, 유의사항 등을 자유롭게 적어 주세요.'},
  prog:{g:'행사·프로그램',t:'프로그램·방과후 운영 안내',ic:'🏸',ex:'방학 체육 프로그램, 스포츠클럽 방과후, 건강체력교실',f:['프로그램명','운영 기간','장소','대상','신청 기한','제출처','수강료·비용'],memo:'강좌별 이름, 날짜, 시간, 인원을 적어 주세요.\n예) 농구 7/23~24 15:00~17:30 15명'},
  reg:{g:'학생선수',t:'학생선수 등록 안내',ic:'📝',ex:'개인 학생선수 등록, 선수등록 신청서 제출',f:['안내 제목','대상·종목','제출 기한','제출처','제출 서류'],memo:'근거 법령, 출석인정결석 허용일수, 대회 참가 절차 등을 자유롭게 적어 주세요.'},
- rule:{g:'학생선수',t:'제도·규정 안내',ic:'📘',ex:'최저학력제, 출석인정결석, 대회 참가 제한',noform:1,f:['안내 제목','관련 법규','시행일','적용 대상'],memo:'적용 과목·기준, 성적 적용 시기, 대회 참가 제한, 예외 사항 등을 적어 주세요.\n예) 국어·영어·사회 학년 평균 30%, 1학기 말부터 적용'},
+ rule:{g:'학생선수',t:'제도·규정 안내',ic:'📘',ex:'최저학력제, 출석인정결석, 대회 참가 제한',noform:1,f:['안내 제목'],ph:{'안내 제목':'예) 2026학년도 학생선수 최저학력제 적용 안내'},memo:'(선택) 학교 상황에 맞게 덧붙일 내용이 있으면 적어 주세요. 관련 법규·시행일·기준은 AI가 운영 방향 자료를 바탕으로 채워요.'},
  letter:{g:'학생선수',t:'학교장 청렴 서한문',ic:'✉️',ex:'청렴한 학교운동부 운영을 위한 학교장 서한',noform:1,f:['서한 제목'],memo:'전하고 싶은 내용을 자유롭게 적어 주세요.\n예) 지도자 인건비·대회 경비 학교 지원, 후원금 학교회계 편입, 운영비 분기별 공개'}};
 const GT_OPT=['숙박 장소'];
 const GT_PH={'신청 기한':'예) 10. 23.(금)까지','제출 기한':'예) 3. 23.(월)까지','제출처':'예) 담임교사, 체육교과실'};
@@ -521,43 +521,39 @@ async function gtFind(){gtSchKeep=true;const q=(gv('gtsname')||'').trim();if(q.l
 function gtRender(A){let h='<button class="lnk" data-tool="">‹ 업무지원 목록</button><h1>가정통신문 만들기</h1><p class="sub">기본 정보만 넣으면 AI가 가정통신문을 쓰고, 한글(hwpx) 파일로 내려받을 수 있어요.</p>'+gtSchoolHtml();
  if(gtStep==='cat'){const card=(k,c)=>'<button class="hub" data-g="cat" data-c="'+k+'"><span class="hi">'+c.ic+'</span><span><b>'+c.t+'</b><small>'+c.ex+'</small></span></button>';if(gtSub){h+='<div class="gtbar"><button class="lnk" data-g="unsub">‹ 종류 다시 고르기</button><b>🏅 학생선수 관련 안내</b></div><p class="fh">어떤 안내인가요?</p><div class="hubs">'+['reg','rule','letter'].map(k=>card(k,GT_CATS[k])).join('')+'</div>'}else h+='<p class="fh">어떤 가정통신문인가요?</p><div class="hubs">'+['comp','prog','trip'].map(k=>card(k,GT_CATS[k])).join('')+'<button class="hub" data-g="sub"><span class="hi">🏅</span><span><b>학생선수 관련 안내</b><small>선수 등록, 최저학력제 등 제도 안내, 학교장 청렴 서한문</small></span></button></div>'}
  else if(gtStep==='input'){const c=GT_CATS[gtCat];h+='<div class="gtbar"><button class="lnk" data-g="back">‹ 종류 다시 고르기</button><b>'+c.ic+' '+c.t+'</b></div>'+
-  c.f.map((l,i)=>GT_OPT.includes(l)?(()=>{const on=!!(gtIn[l]||'').trim()||gtIn['_o'+l];return '<label class="gtl">'+l+'<select class="tx" id="gs'+i+'" data-gopt="'+i+'"><option value="">없음</option><option value="1"'+(on?' selected':'')+'>직접 입력</option></select><input class="tx" id="gf'+i+'" value="'+esc(gtIn[l]||'')+'" placeholder="예) 브라운도트 제천 화산점"'+(on?'':' style="display:none"')+'></label>'})():'<label class="gtl">'+l+'<input class="tx" id="gf'+i+'" value="'+esc(gtIn[l]||'')+'" placeholder="'+esc(GT_PH[l]||'')+'"></label>').join('')+
+  c.f.map((l,i)=>GT_OPT.includes(l)?(()=>{const on=!!(gtIn[l]||'').trim()||gtIn['_o'+l];return '<label class="gtl">'+l+'<select class="tx" id="gs'+i+'" data-gopt="'+i+'"><option value="">없음</option><option value="1"'+(on?' selected':'')+'>직접 입력</option></select><input class="tx" id="gf'+i+'" value="'+esc(gtIn[l]||'')+'" placeholder="예) 브라운도트 제천 화산점"'+(on?'':' style="display:none"')+'></label>'})():'<label class="gtl">'+l+'<input class="tx" id="gf'+i+'" value="'+esc(gtIn[l]||'')+'" placeholder="'+esc((c.ph&&c.ph[l])||GT_PH[l]||'')+'"></label>').join('')+
   '<label class="gtl">자세한 내용(자유롭게)<textarea id="gmemo" rows="6" placeholder="'+esc(c.memo)+'">'+esc(gtIn._memo||'')+'</textarea></label>'+
-  '<label class="gtck"><input type="checkbox" id="gform" '+((gtIn._form===false||(gtIn._form==null&&c.noform))?'':'checked')+'><span>아래쪽에 신청서·개인정보 동의서 넣기</span></label>'+
+  
   '<p class="gth">학생 이름·연락처 같은 개인정보는 적지 마세요. 적은 내용은 글을 쓰기 위해 AI 서비스로 보내집니다.</p>'+
   '<button class="obb" data-g="ai" '+(gtBusy?'disabled':'')+'>'+(gtBusy?'AI가 쓰는 중… (10~20초)':'✨ AI로 가정통신문 쓰기')+'</button>'}
  else{const d=gtDraft||{};const tb=d.table||{};h+='<div class="gtbar"><button class="lnk" data-g="toinput">‹ 입력으로 돌아가기</button><b>'+GT_CATS[gtCat].ic+' 내용 확인·고치기</b></div><p class="gth">AI가 쓴 내용입니다. 사실과 맞는지 꼭 확인하고 고친 뒤 내려받으세요.</p>'+
   '<label class="gtl">제목<input class="tx" id="ge_t" value="'+esc(d.title||'')+'"></label>'+
   '<label class="gtl">본문 <small>(문단은 빈 줄로 나눠요 · **두 별표** 사이 글자는 굵게+밑줄)</small><textarea id="ge_b" rows="8">'+esc((d.body||[]).join('\n\n'))+'</textarea></label>'+
   '<label class="gtl">안내 항목 <small>(한 줄에 "항목: 내용")</small><textarea id="ge_i" rows="5">'+esc((d.items||[]).map(x=>x[0]+(x[1]?': '+x[1]:'')).join('\n'))+'</textarea></label>'+
-  '<label class="gtl">맺음 문단 <small>(안내 항목 아래에 오는 글 · 비워도 돼요)</small><textarea id="ge_c" rows="3">'+esc((d.closing||[]).join('\n\n'))+'</textarea></label>'+'<label class="gtl">표 제목<input class="tx" id="ge_tl" value="'+esc(tb.label||'세부 일정')+'"></label>'+
-  '<label class="gtl">표 칸 이름 <small>(4칸, | 로 구분)</small><input class="tx" id="ge_tc" value="'+esc((tb.cols||['날짜','시간','장소','내용']).join(' | '))+'"></label>'+
-  '<label class="gtl">표 내용 <small>(한 줄에 한 행, | 로 4칸 구분 · 비우면 표 없음)</small><textarea id="ge_tr" rows="6">'+esc((tb.rows||[]).map(r=>r.join(' | ')).join('\n'))+'</textarea></label>'+
-  '<label class="gtl">표 아래 안내 한 줄<input class="tx" id="ge_n" value="'+esc(d.note||'')+'"></label>'+
-  '<label class="gtl">준비물·유의사항 등 목록 <small>([준비물]처럼 대괄호로 제목, 아래 줄에 내용)</small><textarea id="ge_x" rows="7">'+esc((d.boxes||[]).map(b=>'['+b.label+']\n'+b.lines.join('\n')).join('\n'))+'</textarea></label>'+
-  '<label class="gtck"><input type="checkbox" id="ge_f" '+(d.form?'checked':'')+'><span>신청서·개인정보 동의서 넣기</span></label>'+
-  '<label class="gtl">신청서 제목<input class="tx" id="ge_ft" value="'+esc((d.form&&d.form.title)||((d.title||'').replace(/ ?안내$/,'')+' 신청서'))+'"></label>'+
-  '<label class="gtl">개인정보 수집·이용 목적<input class="tx" id="ge_fp" value="'+esc((d.form&&d.form.purpose)||'')+'"></label>'+
-  '<label class="gtl">보유 기간<input class="tx" id="ge_fk" value="'+esc((d.form&&d.form.keep)||'목적 달성 후 즉시 파기')+'"></label>'+
-  '<label class="gtl">발송일<input class="tx" id="ge_d" value="'+esc(d.date||gtToday())+'"></label>'+
+  '<label class="gtl">맺음 문단 <small>(안내 항목 아래에 오는 글 · 비워도 돼요)</small><textarea id="ge_c" rows="3">'+esc((d.closing||[]).join('\n\n'))+'</textarea></label>'+'<label class="gtl">발송일<input class="tx" id="ge_d" value="'+esc(d.date||gtToday())+'"></label>'+
   '<button class="obb" data-g="dl">⬇ 한글 파일(hwpx) 내려받기</button><button class="obb g" data-g="ai2" '+(gtBusy?'disabled':'')+'>'+(gtBusy?'AI가 다시 쓰는 중…':'↻ AI로 다시 쓰기')+'</button><button class="lnk" data-g="new" style="margin-top:14px">새 가정통신문 만들기</button>'}
  h+='<p class="gtmsg" id="gtmsg">'+esc(gtMsg)+'</p><p class="gth" style="margin-top:18px">hwpx 파일은 한글 2014 이후 버전에서 열려요. 휴대폰에서는 한컴오피스 앱이 있어야 볼 수 있어요.</p>';
  A.innerHTML=h}
 function gtReadInput(){if(gtStep!=='input')return;const c=GT_CATS[gtCat];c.f.forEach((l,i)=>{const sel=document.getElementById('gs'+i);if(sel){gtIn['_o'+l]=sel.value==='1';gtIn[l]=sel.value==='1'?gv('gf'+i):''}else gtIn[l]=gv('gf'+i)});gtIn._memo=gv('gmemo');const f=document.getElementById('gform');if(f)gtIn._form=f.checked;gtSaveState()}
 function gtReadEdit(){if(gtStep!=='edit'||!gtDraft)return;const d=gtDraft;d.title=gv('ge_t').trim();d.body=gv('ge_b').split(/\n\s*\n/).map(s=>s.trim().replace(/\n/g,' ')).filter(Boolean);
  d.closing=gv('ge_c').split(/\n\s*\n/).map(s=>s.trim().replace(/\n/g,' ')).filter(Boolean);d.items=gv('ge_i').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const i=s.indexOf(':');return i>0?[s.slice(0,i).trim(),s.slice(i+1).trim()]:[s,'']});
- const rows=gv('ge_tr').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const a=s.split('|').map(x=>x.trim());while(a.length<4)a.push('');return a.slice(0,3).concat([a.slice(3).join(' ')])});
+ if(document.getElementById('ge_tr')){ const rows=gv('ge_tr').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const a=s.split('|').map(x=>x.trim());while(a.length<4)a.push('');return a.slice(0,3).concat([a.slice(3).join(' ')])});
  const cols=gv('ge_tc').split('|').map(x=>x.trim());while(cols.length<4)cols.push('');d.table=rows.length?{label:gv('ge_tl').trim()||'세부 일정',cols:cols.slice(0,4),rows}:null;d.note=gv('ge_n').trim();
  const bx=[];gv('ge_x').split('\n').forEach(s=>{s=s.trim();if(!s)return;const m=s.match(/^\[(.+)\]$/);if(m)bx.push({label:m[1].trim(),lines:[]});else{if(!bx.length)bx.push({label:'안내',lines:[]});bx[bx.length-1].lines.push(s.replace(/^[•\-·]\s*/,''))}});d.boxes=bx.filter(b=>b.lines.length);
- const fe=document.getElementById('ge_f');d.form=fe&&fe.checked?{title:gv('ge_ft').trim(),statement:'위 안내 사항을 확인하였으며, 신청서를 제출합니다.',purpose:gv('ge_fp').trim()||d.title.replace(/ ?안내$/,'')+' 신청',keep:gv('ge_fk').trim()}:null;d.date=gv('ge_d').trim();gtSaveState()}
+ const fe=document.getElementById('ge_f');d.form=fe&&fe.checked?{title:gv('ge_ft').trim(),statement:'위 안내 사항을 확인하였으며, 신청서를 제출합니다.',purpose:gv('ge_fp').trim()||d.title.replace(/ ?안내$/,'')+' 신청',keep:gv('ge_fk').trim()}:null;}
+ d.date=gv('ge_d').trim();gtSaveState()}
 function gtDemo(){const c=GT_CATS[gtCat],v=k=>gtIn[k]||'';const name=v(c.f[0])||'행사';const due=[v('신청 기한')||v('제출 기한'),v('제출처')].filter(Boolean).join(' ');
  return{title:name+' 참가 신청 안내',body:['안녕하십니까? 항상 자녀의 학교생활에 관심을 가지고 교육활동에 협조해 주시는 학부모님께 진심으로 감사드립니다.','본교에서는 '+name+'을(를) 아래와 같이 안내해 드리오니, 참가를 희망하는 학생은 신청서를 '+(due?'**'+due+'**':'기한 내에')+' 제출해 주시기 바랍니다.'],
-  items:c.f.slice(0,3).filter(k=>v(k)).map(k=>[k,v(k)]),table:null,note:'',boxes:[],form:gtIn._form===false?null:{title:name+' 참가 신청서',purpose:name+' 참가 신청',keep:'목적 달성 후 즉시 파기'}}}
+  items:c.f.slice(0,3).filter(k=>v(k)).map(k=>[k,v(k)]),table:null,note:'',boxes:[],form:c.noform?null:{title:name+' 참가 신청서',purpose:name+' 참가 신청',keep:'목적 달성 후 즉시 파기'}}}
+function gtRef(){const c=GT_CATS[gtCat];const txt=[...c.f.map(l=>gtIn[l]||''),gtIn._memo||''].join(' ');
+ const stop=/^(안내|신청|참가|학년도|운영|관련|등록|대한|위한|학교|학생|20\d\d.*|및|등)$/;const toks=[...new Set(txt.replace(/[^가-힣A-Za-z0-9 ]/g,' ').split(/\s+/).map(t=>t.replace(/(을|를|이|가|의|에|에서|으로|로|과|와|은|는)$/,'')).filter(t=>t.length>=2&&!stop.test(t)))].slice(0,12);
+ if(!toks.length)return'';const sc=[];for(const k in P){const n=+k;if(n<3||n>112)continue;const t=String(P[k]);let v=0;toks.forEach(w=>{const m=t.split(w).length-1;v+=m*(w.length>=4?3:1)});if(v>0)sc.push([v,n])}
+ sc.sort((a,b)=>b[0]-a[0]);return sc.slice(0,3).sort((a,b)=>a[1]-b[1]).map(([v,n])=>'['+n+'쪽]\n'+String(P[n]).replace(/\n{2,}/g,'\n').slice(0,1800)).join('\n\n')}
 async function gtAI(){if(gtBusy)return;const c=GT_CATS[gtCat];if(!gtSchool().name){gtMsg='먼저 위쪽 학교 정보에 학교명을 입력해 주세요.';render();return}
  if(!c.f.some(l=>(gtIn[l]||'').trim())&&!(gtIn._memo||'').trim()){gtMsg='내용을 하나 이상 입력해 주세요.';render();return}
  gtBusy=true;gtMsg='';render();
  try{let draft;if(!API){await new Promise(r=>setTimeout(r,600));draft=gtDemo()}
-  else{const f={};c.f.forEach(l=>f[l]=gtIn[l]||'');const r=await fetch(API+'/letter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev:DEV,cat:gtCat,fields:f,memo:gtIn._memo||'',form:gtIn._form==null?!c.noform:gtIn._form!==false})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.draft)throw new Error(j.error||'AI 작성에 실패했어요. 잠시 후 다시 시도해 주세요.');draft=j.draft}
+  else{const f={};c.f.forEach(l=>f[l]=gtIn[l]||'');const r=await fetch(API+'/letter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev:DEV,cat:gtCat,fields:f,memo:gtIn._memo||'',form:!c.noform,ref:gtRef(),level:(n=>/초등/.test(n)?'초등학교':/중학교|중$/.test(n)?'중학교':/고등|고$/.test(n)?'고등학교':/특수|학교$/.test(n)?n:'')(gtSchool().name||'')})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.draft)throw new Error(j.error||'AI 작성에 실패했어요. 잠시 후 다시 시도해 주세요.');draft=j.draft}
   draft.date=gtToday();gtDraft=draft;gtStep='edit';gtMsg=API?'':'(미리보기라 AI 대신 간단한 예시 글을 넣었어요)';gtSaveState()}
  catch(e){gtMsg=e.message||'AI 작성에 실패했어요.'}
  gtBusy=false;render();window.scrollTo(0,0)}
