@@ -1085,16 +1085,16 @@ function pmBody(d){const T=PM_T[d.type],it=pmItems(d),tot=it.reduce((a,x)=>a+x.a
  else L.push(pmPur(d).trim());
  subs.forEach((s,i)=>{const lab=top?' '+K[i]+'. ':(i+1)+'. ';const sub=top?'  ':' ';L.push(lab+(s[0]?s[0]+(s[1]||!s[2]?': ':''):'')+(s[1]||''));
   (s[2]||[]).forEach((y,j)=>L.push(sub+(y.startsWith('- ')?y:(top?(j+1)+') ':K[j]+'. ')+y)))});
- const at=String(d.att||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>/부\.?$/.test(x)?x.replace(/\.$/,''):x+' 1부');
- if(at.length===1)L.push('붙임 '+at[0]+'. 끝.');
- else if(at.length){at.forEach((a,i)=>L.push((i?'     ':'붙임 ')+(i+1)+'. '+a+'.'+(i===at.length-1?' 끝.':'')))}
- else L[L.length-1]=L[L.length-1].replace(/\.?\s*$/,'')+'. 끝.';
+ let at=String(d.att||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>/부\.?$/.test(x)?x.replace(/\.$/,''):x+' 1부');
+ if(!d.noPum)at=['지출품의서 1부'].concat(at.filter(x=>!/^지출\s*품의서/.test(x)));
+ if(at.length)at.forEach((a,i)=>L.push((i?'      ':'붙임  ')+(i+1)+'. '+a+'.'+(i===at.length-1?'  끝.':'')));
+ else L[L.length-1]=L[L.length-1].replace(/\.?\s*$/,'')+'.  끝.';
  return L.join('\n')}
 // 품목내역 엑셀(에듀파인 업로드 양식)
-function pmXlsx(d){const it=pmItems(d).sort((a,b)=>a.g-b.g);const xe=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+function pmXlsx(d){const it=pmItems(d).sort((a,b)=>a.g-b.g);const multi=new Set(it.map(x=>x.g)).size>1;const xe=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
  const cnt={};const rows=it.map((x,i)=>{cnt[x.g]=(cnt[x.g]||0)+1;const r=4+i;const q=pmNum(x.qty)*(String(x.mul||'').trim()?pmNum(x.mul):1);
   const S=(c,v)=>String(v).trim()?'<c r="'+c+r+'" t="inlineStr"><is><t>'+xe(String(v).trim())+'</t></is></c>':'',N=(c,v)=>'<c r="'+c+r+'"><v>'+(+v)+'</v></c>';
-  return '<row r="'+r+'" spans="1:9">'+S('A',x.g+'-'+cnt[x.g])+S('B',x.n)+S('D',x.spec||'')+N('E',Math.round(q*1000)/1000)+S('F',String(x.mul||'').trim()?'':(x.unit||''))+N('G',pmNum(x.price))+N('H',x.amt)+'</row>'}).join('');
+  return '<row r="'+r+'" spans="1:9">'+(multi?S('A',x.g+'-'+cnt[x.g]):N('A',i+1))+S('B',x.n)+S('D',x.spec||'')+N('E',Math.round(q*1000)/1000)+S('F',String(x.mul||'').trim()?'':(x.unit||''))+N('G',pmNum(x.price))+N('H',x.amt)+'</row>'}).join('');
  const enc=new TextEncoder(),dec=new TextDecoder();
  const ents=PM_BASE.map(([n,b])=>{let u=b64u8(b);if(n==='xl/worksheets/sheet1.xml'){let s=dec.decode(u);s=s.replace('<dimension ref="A1:I3"/>','<dimension ref="A1:I'+(3+it.length)+'"/>').replace('</sheetData>',rows+'</sheetData>');u=enc.encode(s)}return [n,u]});
  return new Blob([zipStore(ents)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
@@ -1189,7 +1189,7 @@ function pmHtml(){pmLoad();const d=PMD.cur;let h='';
   h+='<p class="fh">제목</p><div class="pmout pmt">'+esc(tt)+'</div><button class="obb g" data-pm="cpt">📋 제목 복사</button>';
   h+='<p class="fh">본문</p><p class="gth" style="margin-top:0">기안문 본문과 지출품의서 ‘품의 개요’에 그대로 붙여 넣으세요.</p><div class="pmout">'+esc(bd)+'</div><button class="obb" data-pm="cpb">📋 본문 복사</button>'+(d.ai?'<button class="lnk" data-pm="ai" style="margin-top:8px">↻ AI로 다시 다듬기</button>':'');
   h+='<p class="fh">품목내역 (에듀파인 업로드용)</p><div class="pmtbl"><table><tr><th>순번</th><th>내용</th><th>수량</th><th>단가</th><th>금액</th></tr>';
-  const cnt={};it.slice().sort((a,b)=>a.g-b.g).forEach(x=>{cnt[x.g]=(cnt[x.g]||0)+1;const q=pmNum(x.qty)*(String(x.mul||'').trim()?pmNum(x.mul):1);h+='<tr><td>'+x.g+'-'+cnt[x.g]+'</td><td>'+esc(x.n)+(x.spec?'<small> '+esc(x.spec)+'</small>':'')+'</td><td>'+pmC(q)+'</td><td>'+pmC(x.price)+'</td><td>'+pmC(x.amt)+'</td></tr>'});
+  const cnt={};const mlt=G.length>1;let seq=0;it.slice().sort((a,b)=>a.g-b.g).forEach(x=>{cnt[x.g]=(cnt[x.g]||0)+1;seq++;const q=pmNum(x.qty)*(String(x.mul||'').trim()?pmNum(x.mul):1);h+='<tr><td>'+(mlt?x.g+'-'+cnt[x.g]:seq)+'</td><td>'+esc(x.n)+(x.spec?'<small> '+esc(x.spec)+'</small>':'')+'</td><td>'+pmC(q)+'</td><td>'+pmC(x.price)+'</td><td>'+pmC(x.amt)+'</td></tr>'});
   h+='<tr class="sum"><td colspan="4">합계</td><td>'+pmC(tot)+'</td></tr></table></div>';
   if(G.length>1)h+='<div class="ppopt"><b>예산 줄별 품의금액</b><span>'+G.map(([g,v])=>g+'번 줄'+(d.gn[g]?' ('+esc(d.gn[g])+')':'')+': '+pmC(v)+'원').join('<br>')+'<br>에듀파인 예산내역에 줄마다 이 금액을 넣으면 돼요.</span></div>';
   h+='<button class="obb" data-pm="xls">⬇ 품목내역 엑셀 내려받기</button><p class="gth">에듀파인 지출품의서 → 품목내역 → 엑셀 업로드에서 이 파일을 올리세요. 숫자와 금액은 꼭 한 번 확인해 주세요.</p>';
@@ -1209,9 +1209,9 @@ function pmHtml(){pmLoad();const d=PMD.cur;let h='';
  h+='<div class="pmtot">합계 <b id="pmtot">'+pmC(tot)+'원</b><small id="pmtotk">'+(tot?'금'+pmKor(tot)+'원':'')+'</small></div>';
  h+='<label class="gtck"><span>품목이 많으면 본문에 “○○ 외 N종”으로 짧게 쓰기</span><input type="checkbox" data-pk="short"'+(d.short?' checked':'')+'></label>';
  h+='<label class="gtck"><span>에듀파인 예산 줄(세부항목·산출내역)이 여러 개예요</span><input type="checkbox" data-pk="multi"'+(d.multi?' checked':'')+'></label>';
- if(d.multi){const G=pmGroups(d);h+='<p class="gth">품목마다 ‘예산 줄’ 번호를 골라 주세요. 같은 세부사업·세부항목·산출내역이면 같은 번호예요. 엑셀 순번이 1-1, 1-2 / 2-1…로 매겨져요.</p>'+G.map(([g])=>'<label class="gtl">'+g+'번 줄 이름 <small>(선택, 예: 학생 식비)</small><input class="tx" data-pg="'+g+'" value="'+esc(d.gn[g]||'')+'"></label>').join('')}
+ if(d.multi){const G=pmGroups(d);h+='<p class="gth">품목마다 ‘예산 줄’ 번호를 골라 주세요. 같은 세부사업·세부항목·산출내역이면 같은 번호예요. 엑셀 순번이 1-1, 1-2 / 2-1…로 매겨져요. (예산 줄이 하나면 1, 2, 3…)</p>'+G.map(([g])=>'<label class="gtl">'+g+'번 줄 이름 <small>(선택, 예: 학생 식비)</small><input class="tx" data-pg="'+g+'" value="'+esc(d.gn[g]||'')+'"></label>').join('')}
  h+='<label class="gtl">목적·배경 메모 <small>(선택 · AI가 본문을 다듬을 때 참고해요)</small><textarea class="tx" rows="2" data-pk="memo" placeholder="예) 전국체전 선발전 대비 훈련, 우천 시 일정 변경 가능">'+esc(d.memo||'')+'</textarea></label>';
- h+='<label class="gtl">붙임 <small>(한 줄에 하나, 없으면 비움)</small><textarea class="tx" rows="2" data-pk="att" placeholder="예) 2027학년도 축구부 명단">'+esc(d.att)+'</textarea></label>';
+ h+='<label class="gtl">붙임 <small>(‘지출품의서 1부’는 자동으로 1번에 들어가요 · 더 붙일 것만 한 줄에 하나씩)</small><textarea class="tx" rows="2" data-pk="att" placeholder="예) 2027학년도 축구부 명단">'+esc(d.att)+'</textarea></label><label class="gtck"><span>붙임에 ‘지출품의서 1부’ 넣지 않기</span><input type="checkbox" data-pk="noPum"'+(d.noPum?' checked':'')+'></label>';
  h+='<details class="fold"><summary>제목·첫 문장 직접 고치기</summary><label class="gtl">제목<input class="tx" id="pmtitle" data-pk="title" value="'+esc(pmTitle(d))+'"></label><label class="gtl">첫 문장<textarea class="tx" rows="2" id="pmpur" data-pk="pur">'+esc(pmPur(d))+'</textarea></label><button class="lnk" data-pm="auto">자동으로 되돌리기</button></details>';
  h+='<p class="gtmsg" id="pmmsg">'+esc(pmMsg)+'</p><button class="obb" data-pm="done"'+(pmBusy?' disabled':'')+'>품의서 완성하기</button>';
  return h}
